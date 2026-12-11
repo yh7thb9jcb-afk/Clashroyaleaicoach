@@ -1,0 +1,29 @@
+workflows:
+  ios-ad-hoc:
+    name: Royale AI Coach - iOS Ad Hoc
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      ios_signing:
+        distribution_type: ad_hoc
+        bundle_identifier: com.example.RoyaleAICoach
+      vars:
+        XCODE_PROJECT: "RoyaleAICoach.xcodeproj"
+        XCODE_SCHEME: "RoyaleAICoach"
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen
+        script: |
+          brew install xcodegen
+      - name: Generate Xcode project
+        script: |
+          xcodegen generate --spec project.yml
+      - name: Apply signing profiles
+        script: |
+          xcode-project use-profiles --project "$XCODE_PROJECT"
+      - name: Build signed IPA
+        script: |
+          xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
